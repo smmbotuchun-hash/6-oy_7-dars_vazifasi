@@ -1,0 +1,39 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Super Store — onlayn do'kon{% endblock %}</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700;12..96,800&family=Schibsted+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+</head>
+<body>
+
+    <header class="site-header" id="siteHeader">
+        <div class="container header-inner">
+            <a href="{% url 'menu' %}" class="logo">Super<em>Store</em></a>
+            <nav class="nav">
+                <a href="{% url 'menu' %}">Bosh sahifa</a>
+                <a href="{% url 'menu' %}#kategoriyalar">Kategoriyalar</a>
+                <a href="/admin/" class="nav-admin">Admin panel</a>
+            </nav>
+        </div>
+    </header>
+
+    <main>
+        {% block content %}{% endblock %}
+    </main>
+
+    <footer class="site-footer">
+        <div class="container footer-inner">
+            <a href="{% url 'menu' %}" class="logo logo-small">Super<em>Store</em></a>
+            <p>© <span id="year"></span> Super Store. Barcha huquqlar himoyalangan.</p>
+        </div>
+    </footer>
+
+    <script src="{% static 'js/main.js' %}"></script>
+</body>
+</html>

@@ -1,0 +1,115 @@
+{% extends 'main/base.html' %}
+{% load static %}
+{% load humanize %}
+
+{% block title %}{{ pr.name }} — Super Store{% endblock %}
+
+{% block content %}
+
+    <section class="detail">
+        <div class="container">
+            <a href="{% url 'menu' %}" class="back-link">&larr; Barcha mahsulotlar</a>
+
+            <article class="detail-card reveal">
+                <div class="detail-media">
+                    {% if pr.image %}
+                        <img src="{{ pr.image.url }}" alt="{{ pr.name }}">
+                    {% else %}
+                        <img src="{% static 'img/no-image.svg' %}" alt="Rasm yo'q" class="no-photo">
+                    {% endif %}
+                </div>
+
+                <div class="detail-info">
+                    <a href="{% url 'category' pr.category.id %}" class="chip chip-small">
+                        {{ pr.category }}
+                    </a>
+                    <h1 class="detail-name">{{ pr.name }}</h1>
+                    <span class="price-tag price-tag-big">{{ pr.price|floatformat:0|intcomma }} so'm</span>
+
+                    <div class="detail-desc">
+                        <h2>Mahsulot tavsifi</h2>
+                        {% if pr.description %}
+                            <p>{{ pr.description }}</p>
+                        {% else %}
+                            <p>Bu mahsulot uchun tavsif hali kiritilmagan.</p>
+                        {% endif %}
+                    </div>
+
+                    <ul class="meta">
+                        <li><strong>Yetkazib berish</strong> 1–2 kun</li>
+                        <li><strong>Kafolat</strong> 1 yil</li>
+                        <li><strong>Qaytarish</strong> 14 kun</li>
+                    </ul>
+                </div>
+            </article>
+
+            <div class="comment-form-card reveal">
+                <h2>Sharh qoldirish</h2>
+                <form action="{% url 'add_comment' pr.id %}" method="post" class="comment-form">
+                    {% csrf_token %}
+                    <select name="user" class="comment-select" required>
+                        {% for u in users %}
+                            <option value="{{ u.id }}">{{ u.username }}</option>
+                        {% endfor %}
+                    </select>
+                    <textarea name="text" class="comment-textarea" placeholder="Fikringizni yozing" required></textarea>
+                    <button type="submit" class="btn btn-primary">Yuborish</button>
+                </form>
+            </div>
+
+            {% if similar %}
+                <div class="section-head reveal similar-head">
+                    <h2>O'xshash mahsulotlar</h2>
+                    <span class="badge">{{ pr.category }}</span>
+                </div>
+                <div class="grid grid-similar">
+                    {% for i in similar %}
+                        <article class="card reveal">
+                            <a href="{% url 'detail' i.id %}" class="card-media">
+                                {% if i.image %}
+                                    <img src="{{ i.image.url }}" alt="{{ i.name }}">
+                                {% else %}
+                                    <img src="{% static 'img/no-image.svg' %}" alt="Rasm yo'q" class="no-photo">
+                                {% endif %}
+                            </a>
+                            <div class="card-body">
+                                <p class="card-cat">{{ i.category }}</p>
+                                <h3 class="card-name">
+                                    <a href="{% url 'detail' i.id %}">{{ i.name }}</a>
+                                </h3>
+                                <div class="card-foot">
+                                    <span class="price-tag">{{ i.price|floatformat:0|intcomma }} so'm</span>
+                                </div>
+                            </div>
+                        </article>
+                    {% endfor %}
+                </div>
+            {% endif %}
+
+            <div class="section-head reveal comments-head">
+                <h2>Qoldirilgan sharhlar</h2>
+                <span class="badge">{{ comments|length }} ta</span>
+            </div>
+
+            {% if comments %}
+                <div class="comment-list">
+                    {% for c in comments %}
+                        <div class="comment reveal">
+                            <div class="comment-top">
+                                <span class="comment-user">{{ c.user.username }}</span>
+                                <span class="comment-date">{{ c.created_at|date:"d.m.Y H:i" }}</span>
+                            </div>
+                            <p class="comment-text">{{ c.text }}</p>
+                        </div>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <div class="empty reveal">
+                    <p class="empty-title">Hozircha sharh yo'q</p>
+                    <p>Bu mahsulotga birinchi bo'lib sharh qoldiring.</p>
+                </div>
+            {% endif %}
+        </div>
+    </section>
+
+{% endblock %}

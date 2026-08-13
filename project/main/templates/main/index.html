@@ -1,0 +1,77 @@
+{% extends 'main/base.html' %}
+{% load static %}
+{% load humanize %}
+
+{% block title %}
+    {% if active_cat %}{{ active_cat.name }} — Super Store{% else %}Super Store — onlayn do'kon{% endif %}
+{% endblock %}
+
+{% block content %}
+
+    <section class="hero">
+        <div class="container">
+            <p class="eyebrow">Onlayn do'kon</p>
+            <h1 class="hero-title">Kerakli narsani<br>tez toping</h1>
+            <p class="hero-sub">Kategoriyani tanlang — qolganini o'zimiz ko'rsatamiz.
+                Har bir mahsulotda rasm, narx va batafsil tavsif bor.</p>
+        </div>
+    </section>
+
+    <section class="cat-rail" id="kategoriyalar">
+        <div class="container">
+            <div class="chips">
+                <a href="{% url 'menu' %}" class="chip {% if not active_cat %}active{% endif %}">
+                    Barchasi
+                </a>
+                {% for c in cat %}
+                    <a href="{% url 'category' c.id %}"
+                       class="chip {% if active_cat.id == c.id %}active{% endif %}">
+                        {{ c.name }} <span class="count">{{ c.products_set.count }}</span>
+                    </a>
+                {% endfor %}
+            </div>
+        </div>
+    </section>
+
+    <section class="products">
+        <div class="container">
+            <div class="section-head reveal">
+                <h2>{% if active_cat %}{{ active_cat.name }}{% else %}Barcha mahsulotlar{% endif %}</h2>
+                <span class="badge">{{ product|length }} ta</span>
+            </div>
+
+            {% if product %}
+                <div class="grid">
+                    {% for i in product %}
+                        <article class="card reveal">
+                            <a href="{% url 'detail' i.id %}" class="card-media">
+                                {% if i.image %}
+                                    <img src="{{ i.image.url }}" alt="{{ i.name }}">
+                                {% else %}
+                                    <img src="{% static 'img/no-image.svg' %}" alt="Rasm yo'q" class="no-photo">
+                                {% endif %}
+                            </a>
+                            <div class="card-body">
+                                <p class="card-cat">{{ i.category }}</p>
+                                <h3 class="card-name">
+                                    <a href="{% url 'detail' i.id %}">{{ i.name }}</a>
+                                </h3>
+                                <div class="card-foot">
+                                    <span class="price-tag">{{ i.price|floatformat:0|intcomma }} so'm</span>
+                                    <a href="{% url 'detail' i.id %}" class="btn btn-ghost">Ko'rish</a>
+                                </div>
+                            </div>
+                        </article>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <div class="empty reveal">
+                    <p class="empty-title">Bu bo'limda hozircha mahsulot yo'q</p>
+                    <p>Boshqa kategoriyani ko'rib chiqing yoki barcha mahsulotlarga qayting.</p>
+                    <a href="{% url 'menu' %}" class="btn btn-primary">Barcha mahsulotlar</a>
+                </div>
+            {% endif %}
+        </div>
+    </section>
+
+{% endblock %}
